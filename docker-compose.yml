@@ -1,0 +1,34 @@
+version: '3.8'
+services:
+  mysql:
+    image: mysql:8
+    container_name: mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: auth_db
+      MYSQL_USER: authuser
+      MYSQL_PASSWORD: authpass
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    restart: unless-stopped
+
+  auth_server:
+    build: .
+    container_name: auth_server
+    working_dir: /app
+    command: flask run --host=0.0.0.0 --port=5000
+    environment:
+      - FLASK_APP=auth_server/app.py
+      - FLASK_ENV=production
+      - SECRET_KEY=supersecret
+      - DATABASE_URL=mysql://authuser:authpass@mysql:3306/auth_db
+    ports:
+      - "5000:5000"
+    depends_on:
+      - mysql
+    restart: unless-stopped
+
+volumes:
+  mysql_data:
