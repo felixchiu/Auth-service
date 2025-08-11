@@ -1,34 +1,46 @@
 version: '3.8'
+
 services:
   mysql:
-    image: mysql:8
-    container_name: mysql
+    image: mysql:8.0
+    container_name: auth_mysql
     environment:
-      MYSQL_ROOT_PASSWORD: rootpassword
-      MYSQL_DATABASE: auth_db
-      MYSQL_USER: authuser
-      MYSQL_PASSWORD: authpass
+      MYSQL_ROOT_PASSWORD: password
+      MYSQL_DATABASE: auth_service
+      MYSQL_USER: auth_user
+      MYSQL_PASSWORD: auth_pass
     ports:
       - "3306:3306"
     volumes:
       - mysql_data:/var/lib/mysql
-    restart: unless-stopped
+    networks:
+      - auth_network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
 
-  auth_server:
+  auth_service:
     build: .
-    container_name: auth_server
-    working_dir: /app
-    command: flask run --host=0.0.0.0 --port=5000
-    environment:
-      - FLASK_APP=auth_server/app.py
-      - FLASK_ENV=production
-      - SECRET_KEY=supersecret
-      - DATABASE_URL=mysql://authuser:authpass@mysql:3306/auth_db
+    container_name: auth_service
     ports:
-      - "5000:5000"
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/auth_service?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: password
+      JWT_SECRET: your-super-secret-jwt-key-here-make-it-very-long-and-secure
+      JWT_EXPIRATION: 3600000
     depends_on:
-      - mysql
+      mysql:
+        condition: service_healthy
+    networks:
+      - auth_network
     restart: unless-stopped
 
 volumes:
   mysql_data:
+
+networks:
+  auth_network:
+    driver: bridge

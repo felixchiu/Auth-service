@@ -1,8 +1,0 @@
-Flask
-Flask_SQLAlchemy
-passlib[bcrypt]
-PyJWT
-python-dotenv
-requests
-
-mysqlclient

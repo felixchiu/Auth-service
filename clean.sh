@@ -1,33 +1,25 @@
 #!/bin/bash
 
-echo "🧹 Cleaning up Docker containers and images for auth_service..."
+echo "🧹 Cleaning up Spring Boot Auth Service..."
 
 # Stop and remove containers
-echo "📦 Stopping and removing containers..."
-docker-compose down --volumes --remove-orphans
+echo "🐳 Stopping and removing containers..."
+docker-compose down
 
-# Remove containers with auth_service in the name
-echo "🗑️  Removing auth_service containers..."
-docker ps -a --filter "name=auth_service" --format "{{.ID}}" | xargs -r docker rm -f
+# Remove Docker images
+echo "🗑️ Removing Docker images..."
+docker rmi auth-service:latest 2>/dev/null || true
 
-# Remove images with auth_service in the name
-echo "🖼️  Removing auth_service images..."
-docker images --filter "reference=*auth_service*" --format "{{.ID}}" | xargs -r docker rmi -f
+# Remove Maven target directory
+echo "📁 Removing Maven build artifacts..."
+rm -rf target/
 
-# Remove any dangling images (unused images)
-echo "🧽 Removing dangling images..."
-docker image prune -f
+# Remove any dangling Docker resources
+echo "🧽 Cleaning up Docker resources..."
+docker system prune -f
 
-# Remove any unused volumes
-echo "💾 Removing unused volumes..."
-docker volume prune -f
-
-# Remove any unused networks
-echo "🌐 Removing unused networks..."
-docker network prune -f
-
-echo "✅ Cleanup complete! All auth_service containers and images have been removed."
+echo "✅ Cleanup complete!"
 echo ""
 echo "To rebuild and start fresh:"
-echo "  ./deploy.sh  # Build images"
-echo "  ./run.sh     # Start services" 
+echo "  ./deploy.sh"
+echo "  ./run.sh"

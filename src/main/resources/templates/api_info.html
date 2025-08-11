@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Information - Auth Service</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-secondary">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-code me-2"></i>API Information
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/logout">
+                    <i class="fas fa-sign-out-alt me-1"></i>Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card shadow">
+                    <div class="card-header bg-secondary text-white">
+                        <h4><i class="fas fa-info-circle me-2"></i>API Endpoints</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            This page provides information about the available API endpoints for authentication and user management.
+                        </div>
+                        
+                        <h5 class="mt-4">Authentication Endpoints</h5>
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Method</th>
+                                        <th>Endpoint</th>
+                                        <th>Description</th>
+                                        <th>Request Body</th>
+                                        <th>Response</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><span class="badge bg-success">POST</span></td>
+                                        <td><code>/api/register</code></td>
+                                        <td>Register a new user</td>
+                                        <td><code>{"username": "email@example.com", "password": "SecurePass123!"}</code></td>
+                                        <td><code>{"message": "User registered. Account needs activation."}</code></td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="badge bg-success">POST</span></td>
+                                        <td><code>/api/login</code></td>
+                                        <td>Authenticate user and get JWT token</td>
+                                        <td><code>{"username": "email@example.com", "password": "SecurePass123!"}</code></td>
+                                        <td><code>{"access_token": "JWT_TOKEN", "user_type": "USER"}</code></td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="badge bg-success">POST</span></td>
+                                        <td><code>/api/activate</code></td>
+                                        <td>Activate an inactive account</td>
+                                        <td><code>{"username": "email@example.com"}</code></td>
+                                        <td><code>{"message": "Account activated successfully"}</code></td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="badge bg-success">POST</span></td>
+                                        <td><code>/api/unlock</code></td>
+                                        <td>Unlock a locked account</td>
+                                        <td><code>{"username": "email@example.com"}</code></td>
+                                        <td><code>{"message": "Account unlocked successfully"}</code></td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="badge bg-success">POST</span></td>
+                                        <td><code>/api/verify</code></td>
+                                        <td>Verify JWT token</td>
+                                        <td><code>{"token": "JWT_TOKEN"}</code></td>
+                                        <td><code>{"sub": "email@example.com", "user_type": "USER"}</code></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <h5 class="mt-4">User Management Endpoints</h5>
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Method</th>
+                                        <th>Endpoint</th>
+                                        <th>Description</th>
+                                        <th>Headers</th>
+                                        <th>Response</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><span class="badge bg-primary">GET</span></td>
+                                        <td><code>/api/users</code></td>
+                                        <td>Get list of all users (Admin only)</td>
+                                        <td><code>Authorization: Bearer JWT_TOKEN</code></td>
+                                        <td><code>[{"id": 1, "username": "email@example.com", ...}]</code></td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="badge bg-info">GET</span></td>
+                                        <td><code>/api/health</code></td>
+                                        <td>Health check endpoint</td>
+                                        <td>None</td>
+                                        <td><code>{"status": "healthy", "timestamp": "..."}</code></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <h5 class="mt-4">Testing Examples</h5>
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6>Using cURL:</h6>
+                                <pre><code># Register a user
+curl -X POST http://localhost:8080/api/register \
+  -H "Content-Type: application/json" \
+  -d '{"username": "user@example.com", "password": "SecurePass123!"}'
+
+# Login and get token
+curl -X POST http://localhost:8080/api/login \
+  -H "Content-Type: application/json" \
+  -d '{"username": "user@example.com", "password": "SecurePass123!"}'
+
+# Use token to access protected endpoint
+curl -X GET http://localhost:8080/api/users \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,70 +1,350 @@
-# 🔐 Local Auth System
+# 🔐 Spring Boot Authentication Service
 
-A secure, on-premise authentication service with user registration, login, JWT issuance, and a Bootstrap-powered web UI. Built with Flask, SQLAlchemy, and Docker Compose.
+A secure, enterprise-grade authentication service built with Spring Boot, featuring user registration, login, JWT issuance, and a modern Bootstrap-powered web UI. Built with Spring Boot, Spring Security, Spring Data JPA, and Thymeleaf.
 
 ---
 
-## 📦 Features
-- **User registration & login** (bcrypt password hashing)
-- **JWT token issuance & verification**
-- **Role-based access control** (admin and user types)
+## 🚀 Features
+
+### Core Authentication
+- **User registration & login** with bcrypt password hashing
+- **JWT token issuance & verification** with configurable expiration
+- **Role-based access control** (Admin and User types)
+- **Session management** with configurable timeout
+- **Account state management** (Active, Inactive, Locked, Hold)
+
+### Security Features
+- **Spring Security** integration with custom authentication
+- **Password validation** following NIST guidelines (12+ chars, uppercase, lowercase, numbers, symbols)
+- **Account locking** after 3 failed login attempts
+- **Email validation** for usernames
+- **CSRF protection** for web forms
+- **Session fixation protection**
+
+### Web Interface
 - **Admin dashboard** with user management capabilities
-- **Bootstrap 5 UI** for login, registration, user management, and API info
-- **Health check endpoint** for monitoring (no authentication required)
-- **Email validation** for usernames (client-side JavaScript)
-- **NIST-compliant password requirements** (12+ chars, uppercase, lowercase, numbers, symbols)
-- **User state management** (active, inactive, locked, hold)
-- **Account activation flow** (new users start as inactive)
-- **Account locking** (3 failed login attempts)
-- **Account unlock functionality**
+- **Bootstrap 5 UI** for modern, responsive design
+- **Thymeleaf templates** for server-side rendering
+- **Real-time validation** with client-side JavaScript
+- **User management** (create, activate, unlock, delete)
+
+### API Endpoints
+- **RESTful API** for programmatic access
+- **JWT-based authentication** for API requests
+- **Health check endpoint** for monitoring
+- **Standardized response format** with error handling
+
+### Database & Persistence
 - **MySQL database** with persistent storage
-- **Dockerized** for easy deployment with automated scripts
+- **Spring Data JPA** for data access
+- **Automatic schema generation** with Hibernate
+- **Connection pooling** and transaction management
 
 ---
 
-## 🔒 Security Features
+## 🛠️ Technology Stack
 
-### Authentication & Session Management
-- **Session-based authentication** for web UI access
-- **8-hour session timeout** with automatic logout
-- **Automatic redirect** to login for unauthenticated users
-- **Session validation** on every request
-- **404 error handling** redirects to login page
-- **Already authenticated users** redirected to appropriate dashboard
+### Spring Boot Family
+- **Spring Boot 3.2.0** - Main framework
+- **Spring Security** - Authentication and authorization
+- **Spring Data JPA** - Data persistence
+- **Spring Web** - REST API and web controllers
+- **Spring Session** - Session management
+- **Spring Validation** - Input validation
 
-### Email Validation
-- Usernames must be valid email addresses
-- Real-time client-side validation using JavaScript
-- Bootstrap visual feedback for valid/invalid inputs
-- Form submission blocked until valid email format
+### Frontend & UI
+- **Thymeleaf** - Server-side templating
+- **Bootstrap 5** - CSS framework
+- **Font Awesome** - Icons
+- **JavaScript** - Client-side validation
 
-### Password Requirements (NIST Guidelines)
-- **Minimum 12 characters**
-- **Uppercase letters** (A-Z)
-- **Lowercase letters** (a-z)
-- **Numbers** (0-9)
-- **Special symbols** (!@#$%^&*()_+-=[]{}|;':",./<>?)
-- Real-time validation with visual feedback
-- Submit button disabled until all requirements met
+### Database & Security
+- **MySQL 8.0** - Database
+- **Hibernate** - ORM framework
+- **BCrypt** - Password hashing
+- **JWT** - Token-based authentication
 
-### User State Management
-- **Active**: Normal user state, can login
-- **Inactive**: New users, must activate before login
-- **Locked**: Account locked after 3 failed login attempts
-- **Hold**: Manual hold state (admin controlled)
-- **Login attempt tracking** with automatic locking
-- **Account activation** required for new registrations
-- **Account unlocking** for locked accounts
+### Build & Deployment
+- **Maven** - Build tool
+- **Docker** - Containerization
+- **Docker Compose** - Multi-container orchestration
 
-### User Types & Access Control
-- **Admin**: Full access to web UI including user management dashboard
-- **User**: API-only access with API info page
-- **Role-based redirects** after login
-- **Admin-only routes** protected by decorators
+---
+
+## 🏗️ System Architecture & Design
+
+### Architecture Overview
+The application follows a **layered architecture pattern** with clear separation of concerns, implementing **Domain-Driven Design (DDD)** principles and **SOLID** design patterns.
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    Presentation Layer                       │
+├─────────────────────────────────────────────────────────────┤
+│  Web Controllers (Thymeleaf)  │  REST API Controllers     │
+│  • WebController              │  • ApiController          │
+│  • Thymeleaf Templates       │  • JSON Responses         │
+└─────────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────┐
+│                     Business Layer                          │
+├─────────────────────────────────────────────────────────────┤
+│  Services                    │  DTOs                      │
+│  • UserService              │  • UserRegistrationDto     │
+│  • AuthService              │  • LoginDto                │
+│  • JwtService               │  • ApiResponse             │
+└─────────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────┐
+│                    Data Access Layer                        │
+├─────────────────────────────────────────────────────────────┤
+│  Repositories               │  Entities                   │
+│  • UserRepository           │  • User                     │
+│  • JPA/Hibernate           │  • JPA Annotations          │
+└─────────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────┐
+│                    Infrastructure Layer                      │
+├─────────────────────────────────────────────────────────────┤
+│  Database (MySQL)           │  Configuration              │
+│  • Connection Pooling       │  • SecurityConfig          │
+│  • Transaction Management   │  • JpaConfig               │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### Design Patterns Implemented
+
+#### 1. **Repository Pattern**
+- **UserRepository** extends `JpaRepository<User, Long>`
+- Provides data access abstraction
+- Enables easy testing with mock repositories
+- Follows Spring Data JPA conventions
+
+#### 2. **Service Layer Pattern**
+- **UserService**: Handles user management operations
+- **AuthService**: Manages authentication and authorization
+- **JwtService**: Handles JWT token operations
+- Business logic encapsulation and transaction management
+
+#### 3. **DTO Pattern**
+- **UserRegistrationDto**: Input validation for user registration
+- **LoginDto**: Login request data
+- **ApiResponse<T>**: Standardized API response wrapper
+- Separation of presentation and domain models
+
+#### 4. **Factory Pattern**
+- **ApiResponse** static factory methods for success/error responses
+- Consistent response format across all API endpoints
+
+#### 5. **Strategy Pattern**
+- **PasswordEncoder** interface with BCrypt implementation
+- **UserState** and **UserType** enums for different strategies
+
+### Security Architecture
+
+#### Authentication Flow
+```
+1. User submits credentials → WebController/LoginDto
+2. Validation → Bean Validation annotations
+3. Authentication → AuthService.authenticateUser()
+4. Password verification → BCrypt password encoder
+5. JWT generation → JwtService.generateToken()
+6. Session creation → Spring Security session management
+```
+
+#### Authorization Matrix
+| Endpoint | Admin | User | Guest | Authentication |
+|----------|-------|------|-------|----------------|
+| `/` | ✅ | ✅ | ✅ | Session |
+| `/login` | ✅ | ✅ | ✅ | None |
+| `/admin/users` | ✅ | ❌ | ❌ | Session + Role |
+| `/api/users` | ✅ | ❌ | ❌ | JWT + Role |
+| `/api/health` | ✅ | ✅ | ✅ | None |
+
+#### Security Layers
+1. **Input Validation**: Bean Validation + Custom validation
+2. **Authentication**: Spring Security + Custom UserDetailsService
+3. **Authorization**: Role-based access control
+4. **Session Management**: Configurable timeout + security
+5. **Data Protection**: BCrypt hashing + JWT signing
+
+### Data Model Design
+
+#### User Entity
+```java
+@Entity
+@Table(name = "users")
+public class User {
+    // Core fields
+    private Long id;
+    private String username;        // Email format
+    private String passwordHash;    // BCrypt hashed
+    
+    // State management
+    private UserState state;        // ACTIVE, INACTIVE, LOCKED, HOLD
+    private Integer loginAttempts;  // Failed login counter
+    private LocalDateTime lastLoginAttempt;
+    
+    // Role and metadata
+    private UserType userType;      // ADMIN, USER
+    private LocalDateTime createdAt;
+}
+```
+
+#### State Machine
+```
+INACTIVE ──[activate]──→ ACTIVE ──[3 failed logins]──→ LOCKED
+   ↑                          ↑                           │
+   │                          │                           │
+   └──[admin unlock]──────────┴──[admin unlock]───────────┘
+```
+
+### API Design Principles
+
+#### RESTful Design
+- **Resource-based URLs**: `/api/users`, `/api/register`
+- **HTTP method semantics**: GET, POST, PUT, DELETE
+- **Status codes**: 200, 201, 400, 401, 403, 500
+- **Content negotiation**: JSON for API, HTML for web
+
+#### Response Standardization
+```json
+{
+  "message": "Operation result message",
+  "data": { /* response data */ },
+  "timestamp": "2024-01-01T00:00:00",
+  "success": true
+}
+```
+
+#### Error Handling
+- **Global exception handling** with consistent error responses
+- **Validation errors** with field-level details
+- **Business logic errors** with meaningful messages
+- **Security errors** without information leakage
+
+### Configuration Management
+
+#### Environment-based Configuration
+```yaml
+# Development
+spring:
+  jpa:
+    show-sql: true
+    hibernate:
+      ddl-auto: update
+
+# Production
+spring:
+  jpa:
+    show-sql: false
+    hibernate:
+      ddl-auto: validate
+```
+
+#### Externalized Configuration
+- **Environment variables** for sensitive data
+- **Profile-based configuration** for different environments
+- **Docker Compose** for service orchestration
+- **Health checks** for service monitoring
+
+### Performance Considerations
+
+#### Database Optimization
+- **Connection pooling** with HikariCP
+- **JPA query optimization** with proper indexing
+- **Transaction management** with appropriate isolation levels
+- **Lazy loading** for entity relationships
+
+#### Caching Strategy
+- **Session caching** with Spring Session
+- **JWT token caching** for validation
+- **User entity caching** for frequent lookups
+- **Query result caching** for read-heavy operations
+
+#### Scalability Features
+- **Stateless JWT authentication** for horizontal scaling
+- **Database connection pooling** for concurrent users
+- **Asynchronous processing** for non-critical operations
+- **Health monitoring** for load balancing
+
+### Testing Strategy
+
+#### Test Pyramid
+```
+    /\
+   /  \     E2E Tests (few)
+  /____\    Integration Tests (some)
+ /______\   Unit Tests (many)
+```
+
+#### Testing Layers
+1. **Unit Tests**: Service methods, utilities
+2. **Integration Tests**: Repository, controller integration
+3. **End-to-End Tests**: Complete user workflows
+4. **Security Tests**: Authentication, authorization
+
+#### Test Data Management
+- **Test profiles** for different environments
+- **In-memory database** for unit tests
+- **Test containers** for integration tests
+- **Mock services** for external dependencies
+
+### Deployment Architecture
+
+#### Container Strategy
+```
+┌─────────────────┐    ┌─────────────────┐
+│   Web Browser  │    │   API Clients   │
+└─────────┬───────┘    └─────────┬───────┘
+          │                      │
+          └──────────┬───────────┘
+                     │
+          ┌─────────▼─────────┐
+          │   Load Balancer   │
+          │   (Future)        │
+          └─────────┬─────────┘
+                     │
+          ┌─────────▼─────────┐
+          │  Spring Boot App  │
+          │  (Port 8080)      │
+          └─────────┬─────────┘
+                     │
+          ┌─────────▼─────────┐
+          │     MySQL 8.0     │
+          │   (Port 3306)     │
+          └───────────────────┘
+```
+
+#### Environment Strategy
+- **Development**: Local Docker Compose
+- **Staging**: Cloud deployment with test data
+- **Production**: Multi-instance deployment with load balancing
+
+### Monitoring & Observability
+
+#### Health Checks
+- **Application health**: Spring Boot Actuator
+- **Database connectivity**: Custom health indicators
+- **Service dependencies**: Docker health checks
+- **External service status**: API endpoint monitoring
+
+#### Logging Strategy
+- **Structured logging** with consistent format
+- **Log levels**: DEBUG, INFO, WARN, ERROR
+- **Security events**: Authentication, authorization, failures
+- **Performance metrics**: Response times, database queries
+
+#### Metrics Collection
+- **Application metrics**: Request counts, response times
+- **Business metrics**: User registrations, login attempts
+- **Infrastructure metrics**: Memory usage, CPU utilization
+- **Custom metrics**: Failed login attempts, account locks
 
 ---
 
 ## 🚀 Quick Start
+
+### Prerequisites
+- **Java 17** or higher
+- **Docker** and **Docker Compose**
+- **Maven** (or use the included Maven wrapper)
 
 ### 1. Clone & Setup
 ```bash
@@ -74,7 +354,7 @@ cd auth_service
 
 ### 2. Build and Run
 ```bash
-# Build Docker images
+# Build the application and Docker image
 ./deploy.sh
 
 # Start services
@@ -82,8 +362,9 @@ cd auth_service
 ```
 
 ### 3. Access the Application
-- **Auth Server:** [http://localhost:5000](http://localhost:5000)
-- **Health Check:** [http://localhost:5000/health](http://localhost:5000/health)
+- **Web UI:** [http://localhost:8080](http://localhost:8080)
+- **Health Check:** [http://localhost:8080/api/health](http://localhost:8080/api/health)
+- **API Base:** [http://localhost:8080/api](http://localhost:8080/api)
 
 ### 4. Default Admin Credentials
 When the system starts for the first time, a default admin user is automatically created:
@@ -93,238 +374,265 @@ When the system starts for the first time, a default admin user is automatically
 - **User Type:** Admin
 - **State:** Active
 
-You can use these credentials to log in and access the admin dashboard for user management.
-
 ### 5. Available Scripts
-- `./deploy.sh` - Build Docker images
-- `./run.sh` - Start services
-- `./clean.sh` - Remove all containers and images
+- `./deploy.sh` - Build application and Docker image
+- `./run.sh` - Start services with Docker Compose
+- `./clean.sh` - Remove containers, images, and build artifacts
 
 ---
 
 ## 🧪 Testing
 
 ### Web UI Testing
-1. **Access the auth server** at [http://localhost:5000](http://localhost:5000)
-2. **Test registration** with email validation and password requirements
-3. **Test login** with the default admin credentials
-4. **Test user management** (admin users only)
-5. **Test account activation** and unlocking flows
-6. **Test health check** at [http://localhost:5000/health](http://localhost:5000/health)
+1. **Access the application** at [http://localhost:8080](http://localhost:8080)
+2. **Login with admin credentials** to access the dashboard
+3. **Test user registration** with email validation and password requirements
+4. **Test user management** (create, activate, unlock, delete)
+5. **Test account flows** (activation, locking, unlocking)
 
-### API Testing Flow
+### API Testing
 
-#### 1. Initialize Database
+#### 1. Health Check
 ```bash
-curl http://localhost:5000/init-db
+curl http://localhost:8080/api/health
 ```
 
-#### 2. Register a User (with email)
+#### 2. Register a User
 ```bash
-curl -X POST http://localhost:5000/api/register \
+curl -X POST http://localhost:8080/api/register \
   -H "Content-Type: application/json" \
   -d '{"username": "user@example.com", "password": "SecurePass123!"}'
 ```
 
-**Expected Response:**
-```json
-{"message": "User registered. Account needs activation."}
-```
-
-#### 3. Activate Account
+#### 3. Login and Get JWT Token
 ```bash
-curl -X POST http://localhost:5000/api/activate \
-  -H "Content-Type: application/json" \
-  -d '{"username": "user@example.com"}'
-```
-
-**Expected Response:**
-```json
-{"message": "Account activated successfully"}
-```
-
-#### 4. Login and Get JWT Token
-```bash
-curl -X POST http://localhost:5000/api/login \
+curl -X POST http://localhost:8080/api/login \
   -H "Content-Type: application/json" \
   -d '{"username": "user@example.com", "password": "SecurePass123!"}'
 ```
 
-**Expected Response:**
-```json
-{"access_token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9..."}
-```
-
-#### 5. Test Account Locking (3 failed attempts)
+#### 4. Activate Account
 ```bash
-# Try wrong password 3 times
-curl -X POST http://localhost:5000/api/login \
-  -H "Content-Type: application/json" \
-  -d '{"username": "user@example.com", "password": "wrongpassword"}'
-```
-
-**Expected Response (after 3 attempts):**
-```json
-{"error": "Account is locked due to multiple failed login attempts"}
-```
-
-#### 6. Unlock Account
-```bash
-curl -X POST http://localhost:5000/api/unlock \
+curl -X POST http://localhost:8080/api/activate \
   -H "Content-Type: application/json" \
   -d '{"username": "user@example.com"}'
 ```
 
-**Expected Response:**
-```json
-{"message": "Account unlocked successfully"}
-```
-
-#### 7. Verify JWT Token
+#### 5. Use JWT Token
 ```bash
-curl -X POST http://localhost:5000/api/verify \
-  -H "Content-Type: application/json" \
-  -d '{"token": "YOUR_JWT_TOKEN_HERE"}'
-```
-
-**Expected Response:**
-```json
-{"sub": "user@example.com", "exp": 1234567890}
-```
-
-#### 8. Access Protected User List
-```bash
-curl -X GET http://localhost:5000/api/users \
-  -H "Authorization: Bearer YOUR_JWT_TOKEN_HERE"
-```
-
-**Expected Response:**
-```json
-[
-  {
-    "id": 1, 
-    "username": "user@example.com", 
-    "created_at": "2025-07-08T23:00:00",
-    "state": "active",
-    "login_attempts": 0,
-    "user_type": "user"
-  }
-]
-```
-
-#### 9. Test Invalid Token
-```bash
-curl -X GET http://localhost:5000/api/users \
-  -H "Authorization: Bearer invalid_token"
-```
-
-**Expected Response:**
-```json
-{"error": "Invalid token"}
+curl -X GET http://localhost:8080/api/users \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
 ```
 
 ---
 
 ## 🗂️ Project Structure
+
 ```
-.
-├── auth_server/
-│   ├── app.py           # Flask API (register, login, verify, users)
-│   ├── models.py        # SQLAlchemy User model
-│   ├── __init__.py      # DB init
-│   └── templates/       # HTML templates (login, register, users, api_info)
-├── requirements.txt     # Python dependencies
-├── Dockerfile           # Build auth server
-├── docker-compose.yml   # Orchestration (auth_server, mysql)
-├── deploy.sh           # Build Docker images
-├── run.sh              # Start services
-└── clean.sh            # Remove containers and images
+src/
+├── main/
+│   ├── java/com/authservice/
+│   │   ├── AuthServiceApplication.java    # Main Spring Boot class
+│   │   ├── config/                        # Configuration classes
+│   │   │   ├── SecurityConfig.java        # Spring Security configuration
+│   │   │   ├── JpaConfig.java            # JPA configuration
+│   │   │   └── DataInitializer.java      # Data initialization
+│   │   ├── controller/                    # Controllers
+│   │   │   ├── ApiController.java         # REST API endpoints
+│   │   │   └── WebController.java         # Web UI endpoints
+│   │   ├── dto/                          # Data Transfer Objects
+│   │   │   ├── UserRegistrationDto.java   # User registration data
+│   │   │   ├── LoginDto.java              # Login data
+│   │   │   └── ApiResponse.java           # Standardized API responses
+│   │   ├── model/                         # Entity classes
+│   │   │   └── User.java                 # User entity
+│   │   ├── repository/                    # Data access layer
+│   │   │   └── UserRepository.java        # User repository
+│   │   └── service/                       # Business logic
+│   │       ├── UserService.java           # User management
+│   │       ├── AuthService.java           # Authentication logic
+│   │       └── JwtService.java            # JWT operations
+│   └── resources/
+│       ├── application.yml                # Application configuration
+│       └── templates/                     # Thymeleaf templates
+│           ├── login.html                 # Login page
+│           ├── register.html              # User registration
+│           ├── users.html                 # User management
+│           ├── activate.html              # Account activation
+│           ├── unlock.html                # Account unlocking
+│           └── api_info.html              # API documentation
+├── pom.xml                                # Maven dependencies
+├── Dockerfile                             # Docker configuration
+├── docker-compose.yml                     # Service orchestration
+├── deploy.sh                              # Build and deploy script
+├── run.sh                                 # Start services script
+└── clean.sh                               # Cleanup script
 ```
 
 ---
 
 ## 🔩 API Endpoints
 
-### GET `/health`
-- Health check endpoint (no authentication required)
-- Returns service status and database connectivity
-- Checks database connection and table existence
-- Response: `{ "status": "healthy", "timestamp": "...", "service": "auth_server", "database": "connected", "tables": "tables_exist" }`
-- Returns 503 with error details if database is unavailable
+### Authentication Endpoints
+- **POST** `/api/register` - Register new user
+- **POST** `/api/login` - Authenticate and get JWT token
+- **POST** `/api/activate` - Activate inactive account
+- **POST** `/api/unlock` - Unlock locked account
+- **POST** `/api/verify` - Verify JWT token
 
-### POST `/register`
-- Registers a new user (state: inactive)
-- `{ "username": "user@example.com", "password": "SecurePass123!" }`
+### User Management Endpoints
+- **GET** `/api/users` - List all users (Admin only, JWT required)
+- **GET** `/api/health` - Health check (no authentication required)
 
-### POST `/login`
-- Authenticates and issues a JWT
-- `{ "username": "user@example.com", "password": "SecurePass123!" }`
-- Response: `{ "access_token": "<JWT>" }`
-
-### POST `/activate`
-- Activates an inactive account
-- `{ "username": "user@example.com" }`
-
-### POST `/unlock`
-- Unlocks a locked account
-- `{ "username": "user@example.com" }`
-
-### POST `/verify`
-- Validates JWT and returns user info
-- `{ "token": "<JWT>" }`
-
-### GET `/users`
-- Returns user list with states (JWT required in `Authorization: Bearer <token>` header)
+### Web UI Endpoints
+- **GET** `/` - Redirect to login
+- **GET** `/login` - Login page
+- **POST** `/login` - Process login
+- **GET** `/logout` - Logout and clear session
+- **GET** `/register` - User registration page (Admin only)
+- **POST** `/register` - Process user registration
+- **GET** `/admin/users` - User management dashboard (Admin only)
+- **POST** `/admin/delete-user/{id}` - Delete user (Admin only)
+- **GET** `/activate` - Account activation page (Admin only)
+- **POST** `/activate` - Process account activation
+- **GET** `/unlock` - Account unlocking page (Admin only)
+- **POST** `/unlock` - Process account unlocking
+- **GET** `/api-info` - API documentation page
 
 ---
 
-## 🧰 Environment Variables
+## ⚙️ Configuration
 
-- `SECRET_KEY` (auth_server) - Flask secret for JWT signing
-- `DATABASE_URL` (auth_server) - MySQL database URI
+### Application Properties (`application.yml`)
+```yaml
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/auth_service
+    username: root
+    password: password
+  
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+  
+  session:
+    timeout: 8h
 
-Set in `.env` files or via docker-compose environment variables.
+jwt:
+  secret: your-secret-key-here
+  expiration: 3600000  # 1 hour in milliseconds
+
+server:
+  port: 8080
+```
+
+### Environment Variables
+- `SPRING_DATASOURCE_URL` - Database connection URL
+- `SPRING_DATASOURCE_USERNAME` - Database username
+- `SPRING_DATASOURCE_PASSWORD` - Database password
+- `JWT_SECRET` - JWT signing secret
+- `JWT_EXPIRATION` - JWT expiration time in milliseconds
 
 ---
 
-## 🛡️ Security
-- **Passwords hashed with bcrypt**
-- **JWTs signed with HS256**
-- **User list protected by JWT**
-- **SQLAlchemy ORM for DB safety**
-- **Email validation for usernames**
-- **NIST-compliant password requirements**
-- **Account state management**
-- **Automatic account locking**
-- **Login attempt tracking**
-- **Role-based access control**
-- **Admin-only route protection**
-- **Session-based authentication for web UI**
-- **Automatic session timeout (8 hours)**
-- **Comprehensive redirect protection**
+## 🛡️ Security Features
+
+### Authentication & Authorization
+- **Spring Security** integration with custom authentication
+- **Session-based authentication** for web UI
+- **JWT-based authentication** for API access
+- **Role-based access control** (Admin/User)
+- **Password hashing** with BCrypt
+
+### Input Validation
+- **Bean Validation** annotations for DTOs
+- **Email validation** for usernames
+- **Password strength requirements** (NIST-compliant)
+- **Client-side validation** with JavaScript
+- **Server-side validation** for security
+
+### Session Management
+- **Configurable session timeout** (default: 8 hours)
+- **Session fixation protection**
+- **Automatic logout** on session expiration
+- **Single session per user** enforcement
+
+### Account Security
+- **Automatic account locking** after 3 failed attempts
+- **Account state management** (Active, Inactive, Locked, Hold)
+- **Account activation requirement** for new registrations
+- **Account unlocking** functionality for administrators
 
 ---
 
-## 🧪 Testing
-- **Web UI testing** - Register, login, and manage users via the web client
-- **API testing** - Use Postman/curl for comprehensive API testing
-- **Email validation** - Test real-time validation in registration form
-- **Password requirements** - Test NIST-compliant password validation
-- **Account flows** - Test activation, locking, and unlocking processes
-- **Role-based access** - Test admin vs user access patterns
+## 🧪 Testing & Development
+
+### Local Development
+```bash
+# Run with Maven
+./mvnw spring-boot:run
+
+# Run tests
+./mvnw test
+
+# Build JAR
+./mvnw clean package
+```
+
+### Docker Development
+```bash
+# Build and start services
+docker-compose up -d
+
+# View logs
+docker-compose logs -f
+
+# Stop services
+docker-compose down
+```
+
+### Database Management
+- **Automatic schema generation** with Hibernate
+- **Data initialization** on startup
+- **Default admin user** creation
+- **Persistent data storage** with MySQL
 
 ---
 
 ## 📈 Future Enhancements
-- **Refresh tokens** for better security
+
+### Security Improvements
 - **Multi-factor authentication** (MFA)
-- **Enhanced admin dashboard** with user analytics
+- **Refresh tokens** for better security
 - **Rate limiting** and DDoS protection
 - **Audit logging** for security events
 - **Password reset functionality**
+
+### Feature Additions
 - **Email notifications** for account events
+- **Enhanced admin dashboard** with analytics
+- **User profile management**
+- **API rate limiting**
+- **OAuth2 integration**
+
+### Performance & Scalability
+- **Caching** with Redis
+- **Load balancing** support
+- **Horizontal scaling** capabilities
+- **Performance monitoring** and metrics
 
 ---
 
 ## 📝 License
-MIT (or specify your license) 
+MIT License - see LICENSE file for details
+
+---
+
+## 🤝 Contributing
+Contributions are welcome! Please feel free to submit a Pull Request.
+
+---
+
+## 📞 Support
+For support and questions, please open an issue in the GitHub repository. 

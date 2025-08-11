@@ -1,27 +1,34 @@
-# syntax=docker/dockerfile:1
-FROM python:3.11-slim
+FROM openjdk:17-jdk-slim
 
 WORKDIR /app
 
-# Install system dependencies for mysqlclient
-RUN apt-get update && apt-get install -y \
-    gcc \
-    default-libmysqlclient-dev \
-    pkg-config \
-    && rm -rf /var/lib/apt/lists/*
+# Copy the Maven wrapper and pom.xml
+COPY mvnw .
+COPY .mvn .mvn
+COPY pom.xml .
 
-COPY requirements.txt ./
-RUN pip install --no-cache-dir -r requirements.txt
+# Make mvnw executable
+RUN chmod +x mvnw
 
-# Copy auth_server
-COPY auth_server ./auth_server
+# Download dependencies
+RUN ./mvnw dependency:go-offline -B
 
-# Default to running the auth server
-ENV FLASK_APP=auth_server/app.py
-ENV FLASK_RUN_HOST=0.0.0.0
-ENV FLASK_ENV=production
+# Copy source code
+COPY src src
 
-EXPOSE 5000
+# Build the application
+RUN ./mvnw clean package -DskipTests
 
-CMD ["flask", "run"]
+# Create a new stage for runtime
+FROM openjdk:17-jre-slim
 
+WORKDIR /app
+
+# Copy the built JAR from the build stage
+COPY --from=0 /app/target/*.jar app.jar
+
+# Expose port
+EXPOSE 8080
+
+# Set the entrypoint
+ENTRYPOINT ["java", "-jar", "app.jar"]
