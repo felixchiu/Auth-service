@@ -25,33 +25,56 @@ public class AuthService {
     private JwtService jwtService;
     
     public String authenticateUser(LoginDto loginDto) {
+        System.out.println("=== AuthService.authenticateUser ===");
+        System.out.println("Username: " + loginDto.getUsername());
+        System.out.println("Password length: " + loginDto.getPassword().length());
+        
         Optional<User> userOpt = userRepository.findByUsername(loginDto.getUsername());
         
         if (userOpt.isEmpty()) {
+            System.out.println("User not found in database");
             throw new RuntimeException("Invalid credentials");
         }
         
         User user = userOpt.get();
+        System.out.println("User found in database:");
+        System.out.println("  Username: " + user.getUsername());
+        System.out.println("  State: " + user.getState());
+        System.out.println("  User Type: " + user.getUserType());
+        System.out.println("  Password hash: " + (user.getPasswordHash() != null ? user.getPasswordHash().substring(0, Math.min(20, user.getPasswordHash().length())) + "..." : "null"));
         
         if (user.isLocked()) {
+            System.out.println("Account is locked");
             throw new RuntimeException("Account is locked due to multiple failed login attempts");
         }
         
         if (!user.isActive()) {
+            System.out.println("Account is not active");
             throw new RuntimeException("Account is not active");
         }
         
-        if (!passwordEncoder.matches(loginDto.getPassword(), user.getPasswordHash())) {
+        System.out.println("Checking password...");
+        boolean passwordMatches = passwordEncoder.matches(loginDto.getPassword(), user.getPasswordHash());
+        System.out.println("Password matches: " + passwordMatches);
+        
+        if (!passwordMatches) {
+            System.out.println("Password does not match, incrementing login attempts");
             user.incrementLoginAttempts();
             userRepository.save(user);
             throw new RuntimeException("Invalid credentials");
         }
         
         // Successful login - reset attempts
+        System.out.println("Password matches, resetting login attempts");
         user.resetLoginAttempts();
         userRepository.save(user);
         
-        return jwtService.generateToken(user);
+        System.out.println("Generating JWT token...");
+        String token = jwtService.generateToken(user);
+        System.out.println("JWT token generated successfully");
+        System.out.println("=== End AuthService.authenticateUser ===");
+        
+        return token;
     }
     
     public User registerUser(UserRegistrationDto registrationDto) {

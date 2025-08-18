@@ -426,6 +426,28 @@ curl -X GET http://localhost:8080/api/users \
 
 ---
 
+## 📚 Documentation
+
+### API Documentation
+- **[API Specification](examples/API_SPECIFICATION.md)** - Complete API reference with examples
+- **[IAM Implementation Guide](examples/IAM_IMPLEMENTATION_GUIDE.md)** - Guide for using as IAM solution
+
+### Client Examples
+- **[Flask Client](examples/flask-client/)** - Python Flask application demonstrating integration
+- **[Swagger UI](http://localhost:8080/swagger-ui/index.html)** - Interactive API documentation
+
+### JWT Model
+The service uses JWT tokens with the following structure:
+```json
+{
+  "sub": "username@domain.com",
+  "iat": 1642248000,
+  "exp": 1642251600,
+  "userType": "ADMIN",
+  "userId": 1
+}
+```
+
 ## 🗂️ Project Structure
 
 ```
@@ -436,6 +458,7 @@ src/
 │   │   ├── config/                        # Configuration classes
 │   │   │   ├── SecurityConfig.java        # Spring Security configuration
 │   │   │   ├── JpaConfig.java            # JPA configuration
+│   │   │   ├── OpenApiConfig.java        # Swagger/OpenAPI configuration
 │   │   │   └── DataInitializer.java      # Data initialization
 │   │   ├── controller/                    # Controllers
 │   │   │   ├── ApiController.java         # REST API endpoints
@@ -443,6 +466,7 @@ src/
 │   │   ├── dto/                          # Data Transfer Objects
 │   │   │   ├── UserRegistrationDto.java   # User registration data
 │   │   │   ├── LoginDto.java              # Login data
+│   │   │   ├── ChangePasswordDto.java     # Password change data
 │   │   │   └── ApiResponse.java           # Standardized API responses
 │   │   ├── model/                         # Entity classes
 │   │   │   └── User.java                 # User entity
@@ -460,7 +484,12 @@ src/
 │           ├── users.html                 # User management
 │           ├── activate.html              # Account activation
 │           ├── unlock.html                # Account unlocking
+│           ├── change_password.html       # Password change
 │           └── api_info.html              # API documentation
+├── examples/                              # Integration examples
+│   ├── flask-client/                      # Python Flask client
+│   ├── API_SPECIFICATION.md               # API documentation
+│   └── IAM_IMPLEMENTATION_GUIDE.md       # IAM implementation guide
 ├── pom.xml                                # Maven dependencies
 ├── Dockerfile                             # Docker configuration
 ├── docker-compose.yml                     # Service orchestration

@@ -4,7 +4,7 @@ echo "🚀 Building and deploying Spring Boot Auth Service..."
 
 # Build the Spring Boot application
 echo "📦 Building Spring Boot application..."
-./mvnw clean package -DskipTests
+mvn clean package -DskipTests
 
 if [ $? -eq 0 ]; then
     echo "✅ Build successful!"

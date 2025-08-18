@@ -4,7 +4,7 @@ import com.authservice.dto.UserRegistrationDto;
 import com.authservice.model.User;
 import com.authservice.service.AuthService;
 import com.authservice.service.UserService;
-import jakarta.servlet.http.HttpSession;
+import com.authservice.dto.ChangePasswordDto;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -13,6 +13,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.security.Principal;
 import java.util.List;
 
 @Controller
@@ -30,9 +31,9 @@ public class WebController {
     }
     
     @GetMapping("/login")
-    public String loginPage(HttpSession session) {
-        if (session.getAttribute("username") != null) {
-            User user = userService.findByUsername((String) session.getAttribute("username")).orElse(null);
+    public String loginPage(Principal principal) {
+        if (principal != null) {
+            User user = userService.findByUsername(principal.getName()).orElse(null);
             if (user != null && user.isAdmin()) {
                 return "redirect:/admin/users";
             } else {
@@ -42,48 +43,20 @@ public class WebController {
         return "login";
     }
     
-    @PostMapping("/login")
-    public String login(@RequestParam String username, 
-                       @RequestParam String password, 
-                       HttpSession session, 
-                       RedirectAttributes redirectAttributes) {
-        try {
-            String token = authService.authenticateUser(new com.authservice.dto.LoginDto(username, password));
-            User user = userService.findByUsername(username).orElse(null);
-            
-            if (user != null) {
-                session.setAttribute("username", username);
-                session.setAttribute("user_id", user.getId());
-                session.setAttribute("user_type", user.getUserType().name());
-                
-                if (user.isAdmin()) {
-                    return "redirect:/admin/users";
-                } else {
-                    redirectAttributes.addFlashAttribute("info", "API access only. Use JWT tokens for authentication.");
-                    return "redirect:/api-info";
-                }
-            }
-            
-            return "redirect:/login";
-        } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("error", e.getMessage());
-            return "redirect:/login";
-        }
-    }
+    // Spring Security handles POST /login
     
     @GetMapping("/logout")
-    public String logout(HttpSession session) {
-        session.invalidate();
+    public String logout() {
         return "redirect:/login";
     }
     
     @GetMapping("/register")
-    public String registerPage(HttpSession session, Model model) {
-        if (session.getAttribute("username") == null) {
+    public String registerPage(Principal principal, Model model) {
+        if (principal == null) {
             return "redirect:/login";
         }
         
-        User currentUser = userService.findByUsername((String) session.getAttribute("username")).orElse(null);
+        User currentUser = userService.findByUsername(principal.getName()).orElse(null);
         if (currentUser == null || !currentUser.isAdmin()) {
             return "redirect:/login";
         }
@@ -95,13 +68,13 @@ public class WebController {
     @PostMapping("/register")
     public String register(@Valid @ModelAttribute UserRegistrationDto userRegistrationDto,
                           BindingResult result,
-                          HttpSession session,
+                          Principal principal,
                           RedirectAttributes redirectAttributes) {
-        if (session.getAttribute("username") == null) {
+        if (principal == null) {
             return "redirect:/login";
         }
         
-        User currentUser = userService.findByUsername((String) session.getAttribute("username")).orElse(null);
+        User currentUser = userService.findByUsername(principal.getName()).orElse(null);
         if (currentUser == null || !currentUser.isAdmin()) {
             return "redirect:/login";
         }
@@ -121,31 +94,31 @@ public class WebController {
     }
     
     @GetMapping("/admin/users")
-    public String adminUsers(HttpSession session, Model model) {
-        if (session.getAttribute("username") == null) {
+    public String adminUsers(Principal principal, Model model) {
+        if (principal == null) {
             return "redirect:/login";
         }
         
-        User currentUser = userService.findByUsername((String) session.getAttribute("username")).orElse(null);
+        User currentUser = userService.findByUsername(principal.getName()).orElse(null);
         if (currentUser == null || !currentUser.isAdmin()) {
             return "redirect:/login";
         }
         
         List<User> users = userService.findAllUsers();
         model.addAttribute("users", users);
-        model.addAttribute("username", session.getAttribute("username"));
+        model.addAttribute("username", principal.getName());
         return "users";
     }
     
     @PostMapping("/admin/delete-user/{userId}")
     public String deleteUser(@PathVariable Long userId, 
-                           HttpSession session, 
+                           Principal principal, 
                            RedirectAttributes redirectAttributes) {
-        if (session.getAttribute("username") == null) {
+        if (principal == null) {
             return "redirect:/login";
         }
         
-        User currentUser = userService.findByUsername((String) session.getAttribute("username")).orElse(null);
+        User currentUser = userService.findByUsername(principal.getName()).orElse(null);
         if (currentUser == null || !currentUser.isAdmin()) {
             return "redirect:/login";
         }
@@ -166,12 +139,12 @@ public class WebController {
     }
     
     @GetMapping("/activate")
-    public String activatePage(HttpSession session) {
-        if (session.getAttribute("username") == null) {
+    public String activatePage(Principal principal) {
+        if (principal == null) {
             return "redirect:/login";
         }
         
-        User currentUser = userService.findByUsername((String) session.getAttribute("username")).orElse(null);
+        User currentUser = userService.findByUsername(principal.getName()).orElse(null);
         if (currentUser == null || !currentUser.isAdmin()) {
             return "redirect:/login";
         }
@@ -181,13 +154,13 @@ public class WebController {
     
     @PostMapping("/activate")
     public String activate(@RequestParam String username, 
-                          HttpSession session, 
+                          Principal principal, 
                           RedirectAttributes redirectAttributes) {
-        if (session.getAttribute("username") == null) {
+        if (principal == null) {
             return "redirect:/login";
         }
         
-        User currentUser = userService.findByUsername((String) session.getAttribute("username")).orElse(null);
+        User currentUser = userService.findByUsername(principal.getName()).orElse(null);
         if (currentUser == null || !currentUser.isAdmin()) {
             return "redirect:/login";
         }
@@ -203,12 +176,12 @@ public class WebController {
     }
     
     @GetMapping("/unlock")
-    public String unlockPage(HttpSession session) {
-        if (session.getAttribute("username") == null) {
+    public String unlockPage(Principal principal) {
+        if (principal == null) {
             return "redirect:/login";
         }
         
-        User currentUser = userService.findByUsername((String) session.getAttribute("username")).orElse(null);
+        User currentUser = userService.findByUsername(principal.getName()).orElse(null);
         if (currentUser == null || !currentUser.isAdmin()) {
             return "redirect:/login";
         }
@@ -218,13 +191,13 @@ public class WebController {
     
     @PostMapping("/unlock")
     public String unlock(@RequestParam String username, 
-                        HttpSession session, 
+                        Principal principal, 
                         RedirectAttributes redirectAttributes) {
-        if (session.getAttribute("username") == null) {
+        if (principal == null) {
             return "redirect:/login";
         }
         
-        User currentUser = userService.findByUsername((String) session.getAttribute("username")).orElse(null);
+        User currentUser = userService.findByUsername(principal.getName()).orElse(null);
         if (currentUser == null || !currentUser.isAdmin()) {
             return "redirect:/login";
         }
@@ -240,11 +213,43 @@ public class WebController {
     }
     
     @GetMapping("/api-info")
-    public String apiInfo(HttpSession session) {
-        if (session.getAttribute("username") == null) {
+    public String apiInfo(Principal principal) {
+        if (principal == null) {
             return "redirect:/login";
         }
         
         return "api_info";
+    }
+
+    @GetMapping("/change-password")
+    public String changePasswordPage(Principal principal, Model model) {
+        if (principal == null) {
+            return "redirect:/login";
+        }
+        model.addAttribute("changePasswordDto", new ChangePasswordDto());
+        return "change_password";
+    }
+
+    @PostMapping("/change-password")
+    public String changePassword(@Valid @ModelAttribute ChangePasswordDto changePasswordDto,
+                                 BindingResult result,
+                                 Principal principal,
+                                 RedirectAttributes redirectAttributes) {
+        if (principal == null) {
+            return "redirect:/login";
+        }
+
+        if (result.hasErrors()) {
+            return "change_password";
+        }
+
+        try {
+            userService.changePassword(principal.getName(), changePasswordDto.getCurrentPassword(), changePasswordDto.getNewPassword());
+            redirectAttributes.addFlashAttribute("success", "Password changed successfully.");
+            return "redirect:/admin/users";
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+            return "redirect:/change-password";
+        }
     }
 }

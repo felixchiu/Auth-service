@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Flask Auth Client{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h2><i class="fas fa-home me-2"></i>Welcome to Flask Auth Client</h2>
+            </div>
+            <div class="card-body">
+                <p class="lead">This is a demonstration Flask application that integrates with the Spring Boot Auth Service.</p>
+                
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <div class="card border-primary">
+                            <div class="card-body">
+                                <h5 class="card-title"><i class="fas fa-info-circle text-primary me-2"></i>About</h5>
+                                <p class="card-text">This client demonstrates how to integrate with the Auth Service using JWT tokens and REST APIs.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card border-success">
+                            <div class="card-body">
+                                <h5 class="card-title"><i class="fas fa-cogs text-success me-2"></i>Features</h5>
+                                <ul class="list-unstyled">
+                                    <li><i class="fas fa-check text-success me-2"></i>User Authentication</li>
+                                    <li><i class="fas fa-check text-success me-2"></i>JWT Token Management</li>
+                                    <li><i class="fas fa-check text-success me-2"></i>User Registration</li>
+                                    <li><i class="fas fa-check text-success me-2"></i>Password Management</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 text-center">
+                    {% if current_user.is_authenticated %}
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-lg">
+                            <i class="fas fa-tachometer-alt me-2"></i>Go to Dashboard
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('login') }}" class="btn btn-primary btn-lg">
+                            <i class="fas fa-sign-in-alt me-2"></i>Login to Continue
+                        </a>
+                    {% endif %}
+                </div>
+
+                <div class="mt-4">
+                    <h5><i class="fas fa-server me-2"></i>Auth Service Status</h5>
+                    <div id="health-status" class="alert alert-info">
+                        <i class="fas fa-spinner fa-spin me-2"></i>Checking auth service status...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Check auth service health
+fetch('/health')
+    .then(response => response.json())
+    .then(data => {
+        const statusDiv = document.getElementById('health-status');
+        if (data.status === 'healthy') {
+            statusDiv.className = 'alert alert-success';
+            statusDiv.innerHTML = '<i class="fas fa-check-circle me-2"></i>Auth Service is healthy and connected!';
+        } else {
+            statusDiv.className = 'alert alert-warning';
+            statusDiv.innerHTML = '<i class="fas fa-exclamation-triangle me-2"></i>Auth Service status: ' + data.status;
+        }
+    })
+    .catch(error => {
+        const statusDiv = document.getElementById('health-status');
+        statusDiv.className = 'alert alert-danger';
+        statusDiv.innerHTML = '<i class="fas fa-times-circle me-2"></i>Cannot connect to Auth Service';
+    });
+</script>
+{% endblock %}

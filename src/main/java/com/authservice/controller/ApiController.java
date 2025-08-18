@@ -2,6 +2,7 @@ package com.authservice.controller;
 
 import com.authservice.dto.*;
 import com.authservice.model.User;
+import com.authservice.dto.ChangePasswordDto;
 import com.authservice.service.AuthService;
 import com.authservice.service.UserService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -114,6 +115,29 @@ public class ApiController {
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(ApiResponse.error(e.getMessage()));
+        }
+    }
+
+    @PostMapping("/change-password")
+    public ResponseEntity<ApiResponse<String>> changePassword(@RequestHeader("Authorization") String authorization,
+                                                              @Valid @RequestBody ChangePasswordDto dto) {
+        try {
+            if (authorization == null || !authorization.startsWith("Bearer ")) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                        .body(ApiResponse.error("Token is missing"));
+            }
+
+            String token = authorization.substring(7);
+            if (!authService.validateToken(token)) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                        .body(ApiResponse.error("Invalid or expired token"));
+            }
+
+            User user = authService.getUserFromToken(token);
+            userService.changePassword(user.getUsername(), dto.getCurrentPassword(), dto.getNewPassword());
+            return ResponseEntity.ok(ApiResponse.success("Password changed successfully"));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
     }
     
