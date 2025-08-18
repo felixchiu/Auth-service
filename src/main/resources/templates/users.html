@@ -67,6 +67,36 @@
         
         <div class="row">
             <div class="col-md-12">
+                <!-- Debug Information -->
+                <div class="card mb-3 border-info">
+                    <div class="card-header bg-info text-white">
+                        <h6 class="mb-0"><i class="fas fa-bug me-2"></i>Debug Information</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <strong>Users List Size:</strong> <span th:text="${#lists.size(users)}">0</span>
+                            </div>
+                            <div class="col-md-3">
+                                <strong>Users Empty:</strong> <span th:text="${#lists.isEmpty(users)}">true</span>
+                            </div>
+                            <div class="col-md-3">
+                                <strong>Users Null:</strong> <span th:text="${users == null}">true</span>
+                            </div>
+                            <div class="col-md-3">
+                                <strong>Current User:</strong> <span th:text="${username}">Unknown</span>
+                            </div>
+                        </div>
+                        <div class="mt-2">
+                            <strong>Debug Info:</strong> <span th:text="${debugInfo}">No debug info</span>
+                        </div>
+                        <div class="mt-2" th:if="${users != null and !#lists.isEmpty(users)}">
+                            <strong>First User Details:</strong>
+                            <pre th:text="${users[0]}">User details</pre>
+                        </div>
+                    </div>
+                </div>
+                
                 <div class="card shadow">
                     <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
                         <h4><i class="fas fa-users me-2"></i>User Management</h4>
@@ -97,7 +127,15 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr th:each="user : ${users}">
+                                    <!-- Debug info -->
+                                    <tr th:if="${#lists.isEmpty(users)}">
+                                        <td colspan="7" class="text-center text-muted">
+                                            <i class="fas fa-info-circle me-2"></i>
+                                            No users found. Users list size: <span th:text="${#lists.size(users)}">0</span>
+                                        </td>
+                                    </tr>
+                                    
+                                    <tr th:each="user : ${users}" th:if="${user != null}">
                                         <td th:text="${user.id}">1</td>
                                         <td th:text="${user.username}">user@example.com</td>
                                         <td>
@@ -105,6 +143,8 @@
                                                   class="badge bg-danger">Admin</span>
                                             <span th:if="${user.userType == 'USER'}" 
                                                   class="badge bg-secondary">User</span>
+                                            <span th:if="${user.userType == null}" 
+                                                  class="badge bg-warning">Unknown</span>
                                         </td>
                                         <td>
                                             <span th:if="${user.state == 'ACTIVE'}" 
@@ -115,11 +155,13 @@
                                                   class="badge bg-danger">Locked</span>
                                             <span th:if="${user.state == 'HOLD'}" 
                                                   class="badge bg-info">Hold</span>
+                                            <span th:if="${user.state == null}" 
+                                                  class="badge bg-secondary">Unknown</span>
                                         </td>
                                         <td>
-                                            <span th:text="${user.loginAttempts}">0</span>
+                                            <span th:text="${user.loginAttempts != null ? user.loginAttempts : 'N/A'}">0</span>
                                         </td>
-                                        <td th:text="${user.createdAt}">2024-01-01</td>
+                                        <td th:text="${user.createdAt != null ? #temporals.format(user.createdAt, 'yyyy-MM-dd HH:mm') : 'N/A'}">2024-01-01</td>
                                         <td>
                                             <div class="btn-group btn-group-sm" role="group">
                                                 <button type="button" class="btn btn-outline-danger" 

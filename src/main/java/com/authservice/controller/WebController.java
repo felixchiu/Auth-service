@@ -95,19 +95,31 @@ public class WebController {
     
     @GetMapping("/admin/users")
     public String adminUsers(Principal principal, Model model) {
-        if (principal == null) {
-            return "redirect:/login";
+        try {
+            if (principal == null) {
+                return "redirect:/login";
+            }
+            
+            User currentUser = userService.findByUsername(principal.getName()).orElse(null);
+            if (currentUser == null || !currentUser.isAdmin()) {
+                return "redirect:/login";
+            }
+            
+            List<User> users = userService.findAllUsers();
+            model.addAttribute("users", users);
+            model.addAttribute("username", principal.getName());
+            
+            // Add debug information
+            model.addAttribute("debugInfo", String.format("Found %d users for admin %s", users.size(), principal.getName()));
+            
+            return "users";
+        } catch (Exception e) {
+            model.addAttribute("error", "Failed to load users: " + e.getMessage());
+            model.addAttribute("users", java.util.Collections.emptyList());
+            model.addAttribute("username", principal != null ? principal.getName() : "Unknown");
+            model.addAttribute("debugInfo", "Error occurred: " + e.getMessage());
+            return "users";
         }
-        
-        User currentUser = userService.findByUsername(principal.getName()).orElse(null);
-        if (currentUser == null || !currentUser.isAdmin()) {
-            return "redirect:/login";
-        }
-        
-        List<User> users = userService.findAllUsers();
-        model.addAttribute("users", users);
-        model.addAttribute("username", principal.getName());
-        return "users";
     }
     
     @PostMapping("/admin/delete-user/{userId}")

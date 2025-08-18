@@ -41,14 +41,16 @@ public class ApiController {
     }
     
     @PostMapping("/login")
-    public ResponseEntity<ApiResponse<Map<String, String>>> login(@Valid @RequestBody LoginDto loginDto) {
+    public ResponseEntity<ApiResponse<Map<String, Object>>> login(@Valid @RequestBody LoginDto loginDto) {
         try {
             String token = authService.authenticateUser(loginDto);
             User user = userService.findByUsername(loginDto.getUsername()).orElse(null);
             
-            Map<String, String> response = new HashMap<>();
+            Map<String, Object> response = new HashMap<>();
             response.put("access_token", token);
             response.put("user_type", user != null ? user.getUserType().name() : "USER");
+            response.put("user_state", user != null ? user.getState().name() : "UNKNOWN");
+            response.put("user_id", user != null ? user.getId() : null);
             
             return ResponseEntity.ok(ApiResponse.success("Login successful", response));
         } catch (Exception e) {
@@ -138,6 +140,38 @@ public class ApiController {
             return ResponseEntity.ok(ApiResponse.success("Password changed successfully"));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
+        }
+    }
+    
+    @GetMapping("/user/profile")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> getUserProfile(HttpServletRequest request) {
+        try {
+            String authHeader = request.getHeader("Authorization");
+            if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                        .body(ApiResponse.error("Token is missing"));
+            }
+            
+            String token = authHeader.substring(7);
+            if (!authService.validateToken(token)) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                        .body(ApiResponse.error("Invalid or expired token"));
+            }
+            
+            User user = authService.getUserFromToken(token);
+            Map<String, Object> userProfile = new HashMap<>();
+            userProfile.put("id", user.getId());
+            userProfile.put("username", user.getUsername());
+            userProfile.put("userType", user.getUserType().name());
+            userProfile.put("state", user.getState().name());
+            userProfile.put("createdAt", user.getCreatedAt());
+            userProfile.put("loginAttempts", user.getLoginAttempts());
+            userProfile.put("lastLoginAttempt", user.getLastLoginAttempt());
+            
+            return ResponseEntity.ok(ApiResponse.success("User profile retrieved successfully", userProfile));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(ApiResponse.error(e.getMessage()));
         }
     }
     

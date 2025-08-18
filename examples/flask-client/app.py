@@ -46,7 +46,7 @@ def load_user(user_id):
     return None
 
 def get_auth_token(username, password):
-    """Authenticate with the auth service and get JWT token"""
+    """Authenticate with the auth service and get JWT token and user info"""
     try:
         response = requests.post(
             f"{AUTH_SERVICE_API_BASE}/login",
@@ -106,14 +106,23 @@ def login():
             # Store token in session
             session['auth_token'] = token
             
-            # Get user info (you could decode JWT or make another API call)
-            # For demo purposes, we'll create a basic user object
-            user = User(
-                user_id=1,  # This would come from JWT decode or API call
-                username=username,
-                user_type='ADMIN',  # This would come from JWT decode or API call
-                state='ACTIVE'
-            )
+            # Get user info from the login response
+            if isinstance(token, dict) and 'user_state' in token:
+                # If token is already a dict with user info (from login response)
+                user = User(
+                    user_id=token.get('user_id', 1),
+                    username=username,
+                    user_type=token.get('user_type', 'ADMIN'),
+                    state=token.get('user_state', 'ACTIVE')
+                )
+            else:
+                # Fallback to basic user info
+                user = User(
+                    user_id=1,
+                    username=username,
+                    user_type='ADMIN',
+                    state='ACTIVE'
+                )
             
             # Store user data in session
             session['user_data'] = {
@@ -243,6 +252,47 @@ def health():
             return {'status': 'unhealthy', 'auth_service': 'error'}, 503
     except requests.exceptions.RequestException:
         return {'status': 'unhealthy', 'auth_service': 'unreachable'}, 503
+
+# Error handlers
+@app.errorhandler(404)
+def not_found_error(error):
+    return render_template('error.html', 
+                         error_code="404",
+                         error_title="Page Not Found",
+                         error_message="The page you're looking for doesn't exist.",
+                         troubleshooting="Please check the URL or navigate to a valid page.",
+                         back_url="/",
+                         back_text="Go Home"), 404
+
+@app.errorhandler(500)
+def internal_error(error):
+    return render_template('error.html', 
+                         error_code="500",
+                         error_title="Internal Server Error",
+                         error_message="Something went wrong on our end.",
+                         troubleshooting="Please try again later or contact support if the problem continues.",
+                         back_url="/",
+                         back_text="Go Home"), 500
+
+@app.errorhandler(403)
+def forbidden_error(error):
+    return render_template('error.html', 
+                         error_code="403",
+                         error_title="Access Forbidden",
+                         error_message="You don't have permission to access this resource.",
+                         troubleshooting="Please ensure you have the required role/permissions or contact your administrator.",
+                         back_url="/login",
+                         back_text="Back to Login"), 403
+
+@app.errorhandler(401)
+def unauthorized_error(error):
+    return render_template('error.html', 
+                         error_code="401",
+                         error_title="Unauthorized",
+                         error_message="You need to be authenticated to access this resource.",
+                         troubleshooting="Please log in with valid credentials.",
+                         back_url="/login",
+                         back_text="Go to Login"), 401
 
 if __name__ == '__main__':
     app.run(debug=True, host='0.0.0.0', port=5000)

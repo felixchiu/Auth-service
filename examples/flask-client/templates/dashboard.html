@@ -7,14 +7,71 @@
     <div class="col-md-12">
         <div class="card shadow">
             <div class="card-header bg-success text-white">
-                <h3><i class="fas fa-tachometer-alt me-2"></i>Dashboard</h3>
+                <div class="d-flex justify-content-between align-items-center">
+                    <h3><i class="fas fa-tachometer-alt me-2"></i>Dashboard</h3>
+                    <div class="d-flex align-items-center">
+                        {% if current_user.state == 'ACTIVE' %}
+                            <span class="badge bg-light text-success me-2">
+                                <i class="fas fa-circle me-1"></i>Account Active
+                            </span>
+                        {% elif current_user.state == 'INACTIVE' %}
+                            <span class="badge bg-light text-warning me-2">
+                                <i class="fas fa-circle me-1"></i>Account Inactive
+                            </span>
+                        {% elif current_user.state == 'LOCKED' %}
+                            <span class="badge bg-light text-danger me-2">
+                                <i class="fas fa-circle me-1"></i>Account Locked
+                            </span>
+                        {% elif current_user.state == 'HOLD' %}
+                            <span class="badge bg-light text-info me-2">
+                                <i class="fas fa-circle me-1"></i>Account On Hold
+                            </span>
+                        {% endif %}
+                        <span class="badge bg-light text-dark">
+                            <i class="fas fa-user me-1"></i>{{ current_user.username }}
+                        </span>
+                    </div>
+                </div>
             </div>
             <div class="card-body">
                 <div class="row">
-                    <div class="col-md-6">
+                    <div class="col-md-4">
                         <div class="card border-success">
+                            <div class="card-body text-center">
+                                <h5 class="card-title"><i class="fas fa-user-check text-success me-2"></i>Account Status</h5>
+                                {% if current_user.state == 'ACTIVE' %}
+                                    <div class="display-4 text-success mb-3">
+                                        <i class="fas fa-check-circle"></i>
+                                    </div>
+                                    <h6 class="text-success">Account Active</h6>
+                                    <p class="text-muted small">Your account is fully operational</p>
+                                {% elif current_user.state == 'INACTIVE' %}
+                                    <div class="display-4 text-warning mb-3">
+                                        <i class="fas fa-clock"></i>
+                                    </div>
+                                    <h6 class="text-warning">Account Inactive</h6>
+                                    <p class="text-muted small">Account needs activation</p>
+                                {% elif current_user.state == 'LOCKED' %}
+                                    <div class="display-4 text-danger mb-3">
+                                        <i class="fas fa-lock"></i>
+                                    </div>
+                                    <h6 class="text-danger">Account Locked</h6>
+                                    <p class="text-muted small">Account is locked for security</p>
+                                {% elif current_user.state == 'HOLD' %}
+                                    <div class="display-4 text-info mb-3">
+                                        <i class="fas fa-pause"></i>
+                                    </div>
+                                    <h6 class="text-info">Account On Hold</h6>
+                                    <p class="text-muted small">Account is temporarily suspended</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="card border-primary">
                             <div class="card-body">
-                                <h5 class="card-title"><i class="fas fa-user text-success me-2"></i>User Information</h5>
+                                <h5 class="card-title"><i class="fas fa-user text-primary me-2"></i>User Information</h5>
                                 <ul class="list-group list-group-flush">
                                     <li class="list-group-item">
                                         <strong>Username:</strong> {{ current_user.username }}
@@ -27,14 +84,58 @@
                                     </li>
                                     <li class="list-group-item">
                                         <strong>Account Status:</strong> 
-                                        <span class="badge bg-success">{{ current_user.state }}</span>
+                                        {% if current_user.state == 'ACTIVE' %}
+                                            <span class="badge bg-success">
+                                                <i class="fas fa-check-circle me-1"></i>ACTIVE
+                                            </span>
+                                        {% elif current_user.state == 'INACTIVE' %}
+                                            <span class="badge bg-warning">
+                                                <i class="fas fa-clock me-1"></i>INACTIVE
+                                            </span>
+                                        {% elif current_user.state == 'LOCKED' %}
+                                            <span class="badge bg-danger">
+                                                <i class="fas fa-lock me-1"></i>LOCKED
+                                            </span>
+                                        {% elif current_user.state == 'HOLD' %}
+                                            <span class="badge bg-info">
+                                                <i class="fas fa-pause me-1"></i>ON HOLD
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">
+                                                <i class="fas fa-question me-1"></i>{{ current_user.state }}
+                                            </span>
+                                        {% endif %}
+                                    </li>
+                                    <li class="list-group-item">
+                                        <strong>Account Health:</strong> 
+                                        {% if current_user.state == 'ACTIVE' %}
+                                            <span class="text-success">
+                                                <i class="fas fa-heart me-1"></i>Healthy - Account is fully operational
+                                            </span>
+                                        {% elif current_user.state == 'INACTIVE' %}
+                                            <span class="text-warning">
+                                                <i class="fas fa-exclamation-triangle me-1"></i>Pending - Account needs activation
+                                            </span>
+                                        {% elif current_user.state == 'LOCKED' %}
+                                            <span class="text-danger">
+                                                <i class="fas fa-ban me-1"></i>Blocked - Account is locked due to security
+                                            </span>
+                                        {% elif current_user.state == 'HOLD' %}
+                                            <span class="text-info">
+                                                <i class="fas fa-info-circle me-1"></i>Suspended - Account is temporarily suspended
+                                            </span>
+                                        {% else %}
+                                            <span class="text-secondary">
+                                                <i class="fas fa-question-circle me-1"></i>Unknown status
+                                            </span>
+                                        {% endif %}
                                     </li>
                                 </ul>
                             </div>
                         </div>
                     </div>
                     
-                    <div class="col-md-6">
+                    <div class="col-md-4">
                         <div class="card border-primary">
                             <div class="card-body">
                                 <h5 class="card-title"><i class="fas fa-cogs text-primary me-2"></i>Available Actions</h5>
@@ -57,16 +158,46 @@
                 </div>
                 
                 <div class="mt-4">
-                    <div class="card border-info">
-                        <div class="card-body">
-                            <h5 class="card-title"><i class="fas fa-info-circle text-info me-2"></i>Integration Status</h5>
-                            <p class="card-text">
-                                This dashboard demonstrates successful integration with the Spring Boot Auth Service. 
-                                You are authenticated using JWT tokens and can access protected resources.
-                            </p>
-                            <div class="alert alert-success">
-                                <i class="fas fa-check-circle me-2"></i>
-                                <strong>Success!</strong> You are now using the Auth Service as your IAM solution.
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="card border-info">
+                                <div class="card-body">
+                                    <h5 class="card-title"><i class="fas fa-info-circle text-info me-2"></i>Integration Status</h5>
+                                    <p class="card-text">
+                                        This dashboard demonstrates successful integration with the Spring Boot Auth Service. 
+                                        You are authenticated using JWT tokens and can access protected resources.
+                                    </p>
+                                    <div class="alert alert-success">
+                                        <i class="fas fa-check-circle me-2"></i>
+                                        <strong>Success!</strong> You are now using the Auth Service as your IAM solution.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <div class="card border-secondary">
+                                <div class="card-body">
+                                    <h5 class="card-title"><i class="fas fa-question-circle text-secondary me-2"></i>Status Guide</h5>
+                                    <div class="small">
+                                        <div class="mb-2">
+                                            <span class="badge bg-success me-2">ACTIVE</span>
+                                            <span class="text-muted">Account is fully operational</span>
+                                        </div>
+                                        <div class="mb-2">
+                                            <span class="badge bg-warning me-2">INACTIVE</span>
+                                            <span class="text-muted">Account needs activation</span>
+                                        </div>
+                                        <div class="mb-2">
+                                            <span class="badge bg-danger me-2">LOCKED</span>
+                                            <span class="text-muted">Account is locked for security</span>
+                                        </div>
+                                        <div class="mb-2">
+                                            <span class="badge bg-info me-2">HOLD</span>
+                                            <span class="text-muted">Account is temporarily suspended</span>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
